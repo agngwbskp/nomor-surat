@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<!-- Halaman form HP mandiri — SIMONAS v2.3, dibuat 09/12/2026 untuk https://arsiptubakorwil-mlg.github.io/simonas/. Jangan diubah manual; buat ulang lewat menu bila kode diperbarui. -->
+<!-- Halaman form HP mandiri — SIMONAS v2.3.4, dibuat 09/12/2026 untuk https://arsiptubakorwil-mlg.github.io/simonas/. Jangan diubah manual; buat ulang lewat menu bila kode diperbarui. -->
 <script>window.PS_API = "https://script.google.com/macros/s/AKfycbzlYE-5JfMBLRBaAfQOUfgXOmcdt2yYur5qMEp7C2OFOB3jj4lUOMWWH-obgYYaEbDxnA/exec";</script>
 <base target="_top">
 <meta charset="utf-8">
@@ -945,8 +945,12 @@
       buktiTerakhir = b.buktiPdf ? { data: b.buktiPdf, nama: b.buktiNama || (r.id + ' - Bukti Permintaan Nomor.pdf') } : null;
       $('btnUnduhBukti').classList.toggle('hidden', !buktiTerakhir);
       if (b.bukti) { $('hBuktiLink').href = b.bukti; $('hBuktiLink').classList.remove('hidden'); }
-      $('hBuktiInfo').textContent = b.peringatanBukti ? b.peringatanBukti
-        : 'Simpan / bagikan link ini. Tanda bukti juga tersimpan di folder SIMONAS' + (b.linkUnggah ? '; QR di dalamnya menuju halaman unggah scan nomor ini.' : '.');
+      var es = b.emailStatus || '';
+      var infoEmail = es === 'TERKIRIM' ? ' 📧 Tanda bukti juga dikirim ke ' + (b.email || 'email Anda') + ' (cek juga folder Spam).'
+        : es === 'NONAKTIF' ? ' 📧 Email konfirmasi belum diaktifkan admin — simpan tanda bukti ini.'
+        : es.indexOf('GAGAL') === 0 ? ' ⚠️ Email konfirmasi gagal dikirim; simpan tanda bukti ini. Admin dapat melihat penyebabnya di tab LOG.' : '';
+      $('hBuktiInfo').textContent = (b.peringatanBukti ? b.peringatanBukti
+        : 'Simpan / bagikan link ini. Tanda bukti juga tersimpan di folder SIMONAS' + (b.linkUnggah ? '; QR di dalamnya menuju halaman unggah scan nomor ini.' : '.')) + infoEmail;
     }).catch(function (e) {
       if ($('hId').textContent !== r.id) return;
       $('hBuktiInfo').textContent = 'Tanda bukti belum berhasil dibuat (' + errText(e) + '). Nomor Anda tetap sah.';
